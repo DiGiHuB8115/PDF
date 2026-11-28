@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiGi PDF v2.0 - Professional PDF Control Center</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --primary-blue: #0088ff;
+      --accent-blue: #00d2ff;
+      --primary-green: #1dd1a1;
+      --accent-green: #10ac84;
+      --danger: #e74c3c;
+      --warning: #f39c12;
+      --bg: #f0f3f6;
+      --card: #ffffff;
+      --sub-bg: #f8f9fa;
+      --input-bg: #f8f9fa;
+      --input-focus-bg: #ffffff;
+      --text: #2c3e50;
+      --heading: #1a365d;
+      --muted: #64748b;
+      --border: #dcdde1;
+      --secondary-btn-bg: #e2e8f0;
+      --secondary-btn-hover: #cbd5e1;
+      --shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      --sig-stroke: #1a365d;
+      --sig-bg: #ffffff;
+    }
+
+    body.dark-mode {
+      --bg: #0b1120;
+      --card: #111827;
+      --sub-bg: #1e293b;
+      --input-bg: #1e293b;
+      --input-focus-bg: #0f172a;
+      --text: #e2e8f0;
+      --heading: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --secondary-btn-bg: #334155;
+      --secondary-btn-hover: #475569;
+      --shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+      --card-hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      background: var(--card);
+      max-width: 960px;
+      width: 100%;
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo-container {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--primary-blue);
+      box-shadow: 0 6px 15px rgba(0, 136, 255, 0.35);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      padding: 5px;
+    }
+
+    .logo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      color: var(--heading);
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .version-badge {
+      background: linear-gradient(135deg, var(--primary-blue), var(--primary-green));
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-title p {
+      margin: 5px 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sub-bg);
+      color: var(--heading);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--primary-blue);
+      transform: translateY(-1px);
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .tool-btn {
+      background: var(--sub-bg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 14px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--primary-green);
+      transform: translateY(-2px);
+      box-shadow: var(--card-hover-shadow);
+    }
+
+    .tool-btn.active {
+      background: linear-gradient(135deg, rgba(0, 136, 255, 0.1), rgba(29, 209, 161, 0.1));
+      border-color: var(--primary-blue);
+      box-shadow: 0 8px 20px rgba(0, 136, 255, 0.18);
+    }
+
+    .tool-btn h3 {
+      margin: 0 0 6px 0;
+      color: var(--heading);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .tool-btn.active h3 {
+      color: var(--primary-blue);
+    }
+
+    .tool-btn p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .new-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--primary-green);
+      color: #062e24;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .workspace {
+      display: none;
+      border-top: 2px solid var(--border);
+      padding-top: 26px;
+    }
+
+    .workspace.active {
+      display: block;
+    }
+
+    .workspace h2 {
+      margin: 0 0 20px 0;
+      color: var(--heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    input[type="file"],
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-size: 0.98rem;
+      transition: all 0.25s ease;
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    input[type="file"] {
+      border-style: dashed;
+      border-color: var(--primary-blue);
+      cursor: pointer;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary-blue);
+      background: var(--input-focus-bg);
+      box-shadow: 0 0 8px rgba(0, 136, 255, 0.2);
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 70px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: var(--secondary-btn-bg);
+      color: var(--text);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .size-input-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .size-input-row input {
+      flex: 2;
+    }
+
+    .size-input-row select {
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 7px;
+      font-weight: 500;
+    }
+
+    .sub-panel {
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .sub-panel h4 {
+      margin: 0 0 12px 0;
+      color: var(--heading);
+      font-size: 1.02rem;
+    }
+
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary-blue);
+      cursor: pointer;
+    }
+
+    .sig-wrapper {
+      border: 2px dashed var(--primary-blue);
+      border-radius: 10px;
+      background: var(--sig-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #sig-canvas {
+      display: block;
+      width: 100%;
+      height: 140px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .secondary-btn {
+      background: var(--secondary-btn-bg);
+      color: var(--text);
+      border: none;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--secondary-btn-hover);
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+      color: #ffffff;
+      border: none;
+      padding: 16px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0, 136, 255, 0.3);
+      transition: all 0.25s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--primary-green), var(--accent-green));
+      box-shadow: 0 10px 24px rgba(29, 209, 161, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 18px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--heading);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-blue), var(--primary-green));
+      transition: width 0.2s ease;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 10px;
+      background: var(--sub-bg);
+      display: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary-green);
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .status.error {
+      border-left-color: var(--danger);
+    }
+
+    .batch-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .batch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--sub-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
+
+    .batch-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .batch-item-name {
+      font-weight: 700;
+      color: var(--heading);
+    }
+
+    .batch-item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .ocr-output-area {
+      min-height: 220px;
+      resize: vertical;
+      font-family: 'Consolas', 'Courier New', monospace;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: flex;
+      gap: 18px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 20px 16px;
+      }
+      .row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .brand-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .brand-left {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="brand-header">
+      <div class="brand-left">
+        <div class="logo-container">
+          <img src="https://i.ibb.co/HLMVnHY9/Untitled-design-20261124-064052-0000.png" alt="DiGi PDF Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-weight:800;color:#0088ff;font-size:1.3rem;&quot;>PDF</span>';" />
+        </div>
+        <div class="brand-title">
+          <h1>DiGi PDF <span class="version-badge">v2.0</span></h1>
+          <p>PDF Editing, Batch Processing, Scanned OCR &amp; Password Security</p>
+        </div>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle-btn" onclick="toggleDarkMode()">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark Mode</span>
+      </button>
+    </header>
+
+    <div class="tool-grid">
+      <div class="tool-btn active" data-tool="compress" onclick="switchTool('compress', this)">
+        <h3>1. Resize / Compress</h3>
+        <p>Lossless or target size (KB, MB, GB) compression</p>
+      </div>
+      <div class="tool-btn" data-tool="edit" onclick="switchTool('edit', this)">
+        <h3>2. Edit &amp; Organize</h3>
+        <p>Merge, split, reorder, sign, rotate &amp; stamp PDFs</p>
+      </div>
+      <div class="tool-btn" data-tool="convert" onclick="switchTool('convert', this)">
+        <h3>3. Convert Files</h3>
+        <p>Images (JPG/PNG) to PDF or PDF pages to JPG</p>
+      </div>
+      <div class="tool-btn" data-tool="batch" onclick="switchTool('batch', this)">
+        <span class="new-pill">New</span>
+        <h3>4. Batch Processing</h3>
+        <p>Process multiple PDFs/images at once &amp; download ZIP</p>
+      </div>
+      <div class="tool-btn" data-tool="ocr" onclick="switchTool('ocr', this)">
+        <span class="new-pill">New</span>
+        <h3>5. OCR Text Extract</h3>
+        <p>Extract text from scanned images &amp; scanned PDFs</p>
+      </div>
+      <div class="tool-btn" data-tool="protect" onclick="switchTool('protect', this)">
+        <span class="new-pill">New</span>
+        <h3>6. Password &amp; Security</h3>
+        <p>Encrypt PDFs with permissions or unlock protected PDFs</p>
+      </div>
+    </div>
+
+    <!-- TOOL 1: COMPRESS -->
+    <div id="tool-compress" class="workspace active">
+      <h2>Compress PDF</h2>
+      <div class="form-group">
+        <label for="compress-file">Select PDF File(s):</label>
+        <input type="file" id="compress-file" accept="application/pdf" multiple />
+        <p class="note">Select one PDF or multiple PDFs for quick compression.</p>
+      </div>
+      <div class="form-group">
+        <label for="compress-mode">Compression Mode:</label>
+        <select id="compress-mode" onchange="toggleCompressMode()">
+          <option value="target-size" selected>Target Size Compression (KB, MB, GB)</option>
+          <option value="lossless">Lossless Compression (Maintain Quality)</option>
+        </select>
+        <p class="note" id="compress-mode-note">Compresses pages to fit within your specified maximum file size.</p>
+      </div>
+      <div class="form-group" id="target-size-group">
+        <label for="target-size">Target Maximum Size:</label>
+        <div class="size-input-row">
+          <input type="number" id="target-size" value="200" min="0.001" step="any" placeholder="e.g., 200" />
+          <select id="size-unit">
+            <option value="KB" selected>KB</option>
+            <option value="MB">MB</option>
+            <option value="GB">GB</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="action-btn" onclick="processCompressPDF()">Compress &amp; Download PDF</button>
+      <div id="compress-status" class="status"></div>
+      <div id="compress-results" class="batch-list"></div>
+    </div>
+
+    <!-- TOOL 2: EDIT & ORGANIZE -->
+    <div id="tool-edit" class="workspace">
+      <h2>Edit &amp; Organize PDF</h2>
+      <div class="form-group">
+        <label for="edit-operation">Edit Operation:</label>
+        <select id="edit-operation" onchange="toggleEditOperation()">
+          <option value="modify">Modify, Reorder, Sign &amp; Protect Single PDF</option>
+          <option value="merge">Merge Multiple PDFs into One</option>
+          <option value="split">Split / Extract Pages from PDF</option>
+        </select>
+      </div>
+
+      <div id="edit-mode-modify">
+        <div class="form-group">
+          <label for="edit-file">Select PDF File:</label>
+          <input type="file" id="edit-file" accept="application/pdf" onchange="loadPageCountHint('edit-file', 'edit-page-hint')" />
+          <p class="note" id="edit-page-hint">Select a PDF to see total page count.</p>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="edit-reorder">Reorder / Keep Pages (Optional):</label>
+            <input type="text" id="edit-reorder" placeholder="e.g., 3,1,2 (Leave blank for default order)" />
+            <p class="note">Specify page numbers in desired order. Omitted pages are removed.</p>
+          </div>
+          <div class="form-group">
+            <label for="edit-rotate">Rotate All Pages:</label>
+            <select id="edit-rotate">
+              <option value="0">No Rotation (0°)</option>
+              <option value="90">90° Clockwise</option>
+              <option value="180">180°</option>
+              <option value="270">270° Clockwise</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="edit-text">Add Text Stamp (Optional):</label>
+            <input type="text" id="edit-text" placeholder="e.g., CONFIDENTIAL or Approved" />
+          </div>
+          <div class="form-group">
+            <label for="edit-password">Password Protection (Optional):</label>
+            <div class="password-wrap">
+              <input type="password" id="edit-password" placeholder="Set password to encrypt PDF" />
+              <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('edit-password', this)">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>Digital Signature (Optional)</h4>
+          <div class="sig-wrapper">
+            <canvas id="sig-canvas"></canvas>
+          </div>
+          <button type="button" class="secondary-btn" onclick="clearSignature()">Clear Signature</button>
+          <div class="row" style="margin-top: 14px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sig-page">Apply Signature on Page #:</label>
+              <input type="number" id="sig-page" value="1" min="1" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="sig-position">Signature Position:</label>
+              <select id="sig-position">
+                <option value="bottom-right" selected>Bottom Right</option>
+                <option value="bottom-left">Bottom Left</option>
+                <option value="center">Center</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="edit-mode-merge" style="display:none;">
+        <div class="form-group">
+          <label for="merge-files">Select Multiple PDF Files (in merge order):</label>
+          <input type="file" id="merge-files" accept="application/pdf" multiple />
+          <p class="note">Hold Ctrl/Cmd to select multiple PDF files at once.</p>
+        </div>
+      </div>
+
+      <div id="edit-mode-split" style="display:none;">
+        <div class="form-group">
+          <label for="split-file">Select PDF File to Split:</label>
+          <input type="file" id="split-file" accept="application/pdf" onchange="loadPageCountHint('split-file', 'split-page-hint')" />
+          <p class="note" id="split-page-hint">Select a PDF to see total page count.</p>
+        </div>
+        <div class="form-group">
+          <label for="split-range">Pages / Ranges to Extract:</label>
+          <input type="text" id="split-range" placeholder="e.g., 1-3, 5, 7-9" />
+          <p class="note">Enter page numbers or ranges separated by commas.</p>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn" onclick="processEditPDF()">Process &amp; Download PDF</button>
+      <div id="edit-status" class="status"></div>
+    </div>
+
+    <!-- TOOL 3: CONVERT -->
+    <div id="tool-convert" class="workspace">
+      <h2>Convert Files</h2>
+      <div class="form-group">
+        <label for="convert-mode">Conversion Mode:</label>
+        <select id="convert-mode" onchange="toggleConvertInput()">
+          <option value="img-to-pdf">Images (JPG/PNG) to Single PDF</option>
+          <option value="pdf-to-img">PDF to JPG Images</option>
+        </select>
+      </div>
+      <div class="form-group" id="group-img-to-pdf">
+        <label for="convert-images">Select Images (Multiple allowed):</label>
+        <input type="file" id="convert-images" accept="image/png, image/jpeg" multiple />
+      </div>
+      <div class="form-group" id="group-pdf-to-img" style="display:none;">
+        <label for="convert-pdf">Select PDF File:</label>
+        <input type="file" id="convert-pdf" accept="application/pdf" />
+      </div>
+      <button type="button" class="action-btn" onclick="processConvert()">Convert &amp; Download</button>
+      <div id="convert-status" class="status"></div>
+    </div>
+
+    <!-- TOOL 4: BATCH PROCESSING -->
+    <div id="tool-batch" class="workspace">
+      <h2>Batch File Processing</h2>
+      <div class="form-group">
+        <label for="batch-operation">Batch Operation:</label>
+        <select id="batch-operation" onchange="toggleBatchOptions()">
+          <option value="compress-lossless">Batch Lossless Compress (Multiple PDFs)</option>
+          <option value="compress-target">Batch Target Size Compress (Multiple PDFs)</option>
+          <option value="protect">Batch Password Protect (Multiple PDFs)</option>
+          <option value="stamp-rotate">Batch Watermark &amp; Rotate (Multiple PDFs)</option>
+          <option value="img-each-pdf">Batch Images to Separate PDFs (JPG/PNG)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="batch-files" id="batch-files-label">Select Multiple PDF Files:</label>
+        <input type="file" id="batch-files" accept="application/pdf" multiple onchange="previewBatchSelection()" />
+        <p class="note" id="batch-file-count">No files selected yet. Select 2 or more files to batch process.</p>
+      </div>
+
+      <div id="batch-opt-target" class="form-group" style="display:none;">
+        <label for="batch-target-size">Target Maximum Size per PDF:</label>
+        <div class="size-input-row">
+          <input type="number" id="batch-target-size" value="250" min="10" step="any" />
+          <select id="batch-size-unit">
+            <option value="KB" selected>KB</option>
+            <option value="MB">MB</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="batch-opt-password" class="form-group" style="display:none;">
+        <label for="batch-password">Password for All Selected PDFs:</label>
+        <div class="password-wrap">
+          <input type="password" id="batch-password" placeholder="Enter strong password" />
+          <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('batch-password', this)">Show</button>
+        </div>
+      </div>
+
+      <div id="batch-opt-stamp" class="row" style="display:none;">
+        <div class="form-group">
+          <label for="batch-stamp-text">Watermark / Stamp Text (Optional):</label>
+          <input type="text" id="batch-stamp-text" placeholder="e.g., CONFIDENTIAL" />
+        </div>
+        <div class="form-group">
+          <label for="batch-rotate-deg">Rotate All Pages:</label>
+          <select id="batch-rotate-deg">
+            <option value="0">0° (No Rotation)</option>
+            <option value="90">90° Clockwise</option>
+            <option value="180">180°</option>
+            <option value="270">270° Clockwise</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn" id="batch-run-btn" onclick="processBatchFiles()">Run Batch Process</button>
+
+      <div class="progress-wrap" id="batch-progress-wrap">
+        <div class="progress-label">
+          <span id="batch-progress-text">Processing...</span>
+          <span id="batch-progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="batch-progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="batch-status" class="status"></div>
+      <div class="btn-row" id="batch-zip-row" style="display:none;">
+        <button type="button" class="action-btn" style="background: linear-gradient(135deg, var(--primary-green), var(--accent-green));" onclick="downloadBatchZip()">Download All as ZIP Archive</button>
+      </div>
+      <div id="batch-results" class="batch-list"></div>
+    </div>
+
+    <!-- TOOL 5: OCR TEXT EXTRACTION -->
+    <div id="tool-ocr" class="workspace">
+      <h2>OCR — Extract Text from Scanned Images &amp; PDFs</h2>
+      <div class="row">
+        <div class="form-group">
+          <label for="ocr-files">Select Scanned Image(s) or PDF(s):</label>
+          <input type="file" id="ocr-files" accept="image/png, image/jpeg, image/webp, image/bmp, application/pdf" multiple />
+          <p class="note">Supports JPG, PNG, WEBP, BMP &amp; scanned PDFs (multi-file supported).</p>
+        </div>
+        <div class="form-group">
+          <label for="ocr-lang">Recognition Language:</label>
+          <select id="ocr-lang">
+            <option value="eng" selected>English (eng)</option>
+            <option value="mal">Malayalam (mal)</option>
+            <option value="eng+mal">English + Malayalam (eng+mal)</option>
+            <option value="hin">Hindi (hin)</option>
+            <option value="ara">Arabic (ara)</option>
+            <option value="tam">Tamil (tam)</option>
+          </select>
+          <p class="note">First run downloads the selected language pack in browser.</p>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn" id="ocr-run-btn" onclick="processOCR()">Extract Text (OCR)</button>
+
+      <div class="progress-wrap" id="ocr-progress-wrap">
+        <div class="progress-label">
+          <span id="ocr-progress-text">Initializing OCR engine...</span>
+          <span id="ocr-progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="ocr-progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="ocr-status" class="status"></div>
+
+      <div class="sub-panel" id="ocr-result-panel" style="display:none; margin-top: 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h4 style="margin:0;">Extracted Text</h4>
+          <span class="note" id="ocr-stats" style="margin:0;">0 characters | 0 words</span>
+        </div>
+        <textarea id="ocr-output" class="ocr-output-area" oninput="updateOcrStats()" placeholder="Extracted text will appear here..."></textarea>
+        <div class="btn-row">
+          <button type="button" class="secondary-btn" onclick="copyOcrText()">Copy Text</button>
+          <button type="button" class="secondary-btn" onclick="downloadOcrTxt()">Download .TXT</button>
+          <button type="button" class="secondary-btn" onclick="downloadOcrPdf()">Save as Text PDF</button>
+          <button type="button" class="secondary-btn" onclick="clearOcrResult()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOL 6: PASSWORD & SECURITY -->
+    <div id="tool-protect" class="workspace">
+      <h2>Password Protection &amp; PDF Security</h2>
+      <div class="form-group">
+        <label for="protect-mode">Security Action:</label>
+        <select id="protect-mode" onchange="toggleProtectMode()">
+          <option value="encrypt" selected>Encrypt &amp; Password Protect PDF(s)</option>
+          <option value="unlock">Unlock / Remove Password from PDF</option>
+        </select>
+      </div>
+
+      <div id="protect-encrypt-panel">
+        <div class="form-group">
+          <label for="protect-files">Select PDF File(s):</label>
+          <input type="file" id="protect-files" accept="application/pdf" multiple />
+          <p class="note">Select one or more PDFs to encrypt. Multiple files can be downloaded as a ZIP.</p>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label for="protect-user-pass">Open Password (User Password):</label>
+            <div class="password-wrap">
+              <input type="password" id="protect-user-pass" placeholder="Required to open PDF" />
+              <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('protect-user-pass', this)">Show</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="protect-owner-pass">Owner Password (Optional):</label>
+            <div class="password-wrap">
+              <input type="password" id="protect-owner-pass" placeholder="Defaults to Open Password" />
+              <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('protect-owner-pass', this)">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h4>Document Permissions &amp; Quality</h4>
+          <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" id="perm-print" checked /> Allow Printing</label>
+            <label class="checkbox-item"><input type="checkbox" id="perm-copy" checked /> Allow Copying</label>
+            <label class="checkbox-item"><input type="checkbox" id="perm-modify" /> Allow Modifying</label>
+          </div>
+          <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
+            <label for="protect-quality">Encryption Render Quality:</label>
+            <select id="protect-quality">
+              <option value="1.5">Standard Quality (Faster, Smaller File)</option>
+              <option value="2.0" selected>High Quality (Crisp Text, 2x Scale)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="protect-unlock-panel" style="display:none;">
+        <div class="form-group">
+          <label for="unlock-file">Select Password-Protected PDF:</label>
+          <input type="file" id="unlock-file" accept="application/pdf" />
+        </div>
+        <div class="form-group">
+          <label for="unlock-pass">Current PDF Password:</label>
+          <div class="password-wrap">
+            <input type="password" id="unlock-pass" placeholder="Enter existing password to unlock" />
+            <button type="button" class="toggle-pass-btn" onclick="togglePassVisibility('unlock-pass', this)">Show</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn" id="protect-run-btn" onclick="processSecurity()">Protect &amp; Download PDF</button>
+      <div id="protect-status" class="status"></div>
+      <div id="protect-results" class="batch-list"></div>
+    </div>
+  </div>
+
+  <script>
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // --- DARK MODE ---
+    function applyDarkMode(isDark) {
+      if (isDark) {
+        document.body.classList.add('dark-mode');
+        document.getElementById('theme-icon').innerText = '☀️';
+        document.getElementById('theme-label').innerText = 'Light Mode';
+      } else {
+        document.body.classList.remove('dark-mode');
+        document.getElementById('theme-icon').innerText = '🌙';
+        document.getElementById('theme-label').innerText = 'Dark Mode';
+      }
+      if (sigCtx) {
+        sigCtx.strokeStyle = isDark ? '#38bdf8' : '#1a365d';
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = !document.body.classList.contains('dark-mode');
+      applyDarkMode(isDark);
+      try {
+        localStorage.setItem('digipdf_dark_mode', isDark ? '1' : '0');
+      } catch (e) {}
+    }
+
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem('digipdf_dark_mode');
+        if (saved === '1') {
+          applyDarkMode(true);
+        } else if (saved === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          applyDarkMode(true);
+        }
+      } catch (e) {}
+    })();
+
+    // --- PASSWORD VISIBILITY ---
+    function togglePassVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerText = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.innerText = 'Show';
+      }
+    }
+
+    // --- SIGNATURE CANVAS ---
+    const sigCanvas = document.getElementById('sig-canvas');
+    const sigCtx = sigCanvas ? sigCanvas.getContext('2d') : null;
+    let isDrawing = false;
+    let hasSignature = false;
+
+    function resizeSigCanvas() {
+      if (!sigCanvas || !sigCtx) return;
+      const rect = sigCanvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        sigCanvas.width = rect.width;
+        sigCanvas.height = 140;
+        sigCtx.strokeStyle = document.body.classList.contains('dark-mode') ? '#0f172a' : '#1a365d';
+        sigCtx.lineWidth = 2.5;
+        sigCtx.lineCap = 'round';
+        sigCtx.lineJoin = 'round';
+      }
+    }
+
+    function getPointerPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    if (sigCanvas && sigCtx) {
+      sigCanvas.addEventListener('mousedown', function(e) {
+        isDrawing = true;
+        hasSignature = true;
+        const p = getPointerPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(p.x, p.y);
+      });
+      sigCanvas.addEventListener('mousemove', function(e) {
+        if (!isDrawing) return;
+        const p = getPointerPos(e);
+        sigCtx.lineTo(p.x, p.y);
+        sigCtx.stroke();
+      });
+      window.addEventListener('mouseup', function() { isDrawing = false; });
+
+      sigCanvas.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        isDrawing = true;
+        hasSignature = true;
+        const p = getPointerPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(p.x, p.y);
+      }, { passive: false });
+      sigCanvas.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+        if (!isDrawing) return;
+        const p = getPointerPos(e);
+        sigCtx.lineTo(p.x, p.y);
+        sigCtx.stroke();
+      }, { passive: false });
+      window.addEventListener('touchend', function() { isDrawing = false; });
+    }
+
+    function clearSignature() {
+      if (!sigCanvas || !sigCtx) return;
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasSignature = false;
+    }
+
+    // --- NAVIGATION & UI TOGGLES ---
+    function switchTool(toolName, btnElement) {
+      document.querySelectorAll('.tool-btn').forEach(function(btn) {
+        btn.classList.remove('active');
+      });
+      if (btnElement) btnElement.classList.add('active');
+      document.querySelectorAll('.workspace').forEach(function(ws) {
+        ws.classList.remove('active');
+      });
+      const targetWorkspace = document.getElementById('tool-' + toolName);
+      if (targetWorkspace) targetWorkspace.classList.add('active');
+      if (toolName === 'edit') setTimeout(resizeSigCanvas, 50);
+    }
+
+    function toggleCompressMode() {
+      const mode = document.getElementById('compress-mode').value;
+      const targetGroup = document.getElementById('target-size-group');
+      const note = document.getElementById('compress-mode-note');
+      if (mode === 'lossless') {
+        targetGroup.style.display = 'none';
+        note.innerText = 'Optimizes PDF structure and strips unused objects without reducing text or image quality.';
+      } else {
+        targetGroup.style.display = 'block';
+        note.innerText = 'Compresses pages to fit within your specified maximum file size.';
+      }
+    }
+
+    function toggleEditOperation() {
+      const op = document.getElementById('edit-operation').value;
+      document.getElementById('edit-mode-modify').style.display = op === 'modify' ? 'block' : 'none';
+      document.getElementById('edit-mode-merge').style.display = op === 'merge' ? 'block' : 'none';
+      document.getElementById('edit-mode-split').style.display = op === 'split' ? 'block' : 'none';
+      if (op === 'modify') setTimeout(resizeSigCanvas, 50);
+    }
+
+    function toggleConvertInput() {
+      const mode = document.getElementById('convert-mode').value;
+      document.getElementById('group-img-to-pdf').style.display = mode === 'img-to-pdf' ? 'block' : 'none';
+      document.getElementById('group-pdf-to-img').style.display = mode === 'pdf-to-img' ? 'block' : 'none';
+    }
+
+    function toggleBatchOptions() {
+      const op = document.getElementById('batch-operation').value;
+      const filesInput = document.getElementById('batch-files');
+      const filesLabel = document.getElementById('batch-files-label');
+      document.getElementById('batch-opt-target').style.display = op === 'compress-target' ? 'block' : 'none';
+      document.getElementById('batch-opt-password').style.display = op === 'protect' ? 'block' : 'none';
+      document.getElementById('batch-opt-stamp').style.display = op === 'stamp-rotate' ? 'flex' : 'none';
+
+      if (op === 'img-each-pdf') {
+        filesInput.accept = 'image/png, image/jpeg';
+        filesLabel.innerText = 'Select Multiple Images (JPG/PNG):';
+      } else {
+        filesInput.accept = 'application/pdf';
+        filesLabel.innerText = 'Select Multiple PDF Files:';
+      }
+      previewBatchSelection();
+    }
+
+    function previewBatchSelection() {
+      const files = document.getElementById('batch-files').files;
+      const countEl = document.getElementById('batch-file-count');
+      if (!files.length) {
+        countEl.innerText = 'No files selected yet. Select 2 or more files to batch process.';
+      } else {
+        let totalSize = 0;
+        for (let i = 0; i < files.length; i++) totalSize += files[i].size;
+        countEl.innerText = files.length + ' file(s) selected (' + formatBytes(totalSize) + ' total).';
+      }
+    }
+
+    function toggleProtectMode() {
+      const mode = document.getElementById('protect-mode').value;
+      const encPanel = document.getElementById('protect-encrypt-panel');
+      const unlPanel = document.getElementById('protect-unlock-panel');
+      const btn = document.getElementById('protect-run-btn');
+      if (mode === 'encrypt') {
+        encPanel.style.display = 'block';
+        unlPanel.style.display = 'none';
+        btn.innerText = 'Protect & Download PDF';
+      } else {
+        encPanel.style.display = 'none';
+        unlPanel.style.display = 'block';
+        btn.innerText = 'Unlock & Download PDF';
+      }
+    }
+
+    async function loadPageCountHint(inputId, hintId) {
+      const fileInput = document.getElementById(inputId);
+      const hintEl = document.getElementById(hintId);
+      if (!fileInput || !fileInput.files.length) return;
+      try {
+        const buf = await fileInput.files[0].arrayBuffer();
+        const doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+        hintEl.innerText = 'Loaded PDF: ' + doc.getPageCount() + ' total page(s).';
+      } catch (e) {
+        hintEl.innerText = 'Could not read page count (file may be encrypted).';
+      }
+    }
+
+    function showStatus(elementId, message, isError) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.style.display = 'block';
+      el.classList.toggle('error', Boolean(isError));
+      el.innerText = message;
+    }
+
+    function updateProgress(prefix, pct, text) {
+      const wrap = document.getElementById(prefix + '-progress-wrap');
+      const fill = document.getElementById(prefix + '-progress-fill');
+      const pctEl = document.getElementById(prefix + '-progress-pct');
+      const txtEl = document.getElementById(prefix + '-progress-text');
+      if (wrap) wrap.style.display = 'block';
+      if (fill) fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+      if (pctEl) pctEl.innerText = Math.round(pct) + '%';
+      if (txtEl && text) txtEl.innerText = text;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+      if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    function getTargetBytes(val, unit) {
+      if (unit === 'GB') return val * 1024 * 1024 * 1024;
+      if (unit === 'MB') return val * 1024 * 1024;
+      return val * 1024;
+    }
+
+    // --- CORE PDF HELPERS ---
+    async function compressLosslessBytes(arrayBuffer) {
+      const srcDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const cleanDoc = await PDFLib.PDFDocument.create();
+      const copiedPages = await cleanDoc.copyPages(srcDoc, srcDoc.getPageIndices());
+      copiedPages.forEach(function(page) { cleanDoc.addPage(page); });
+      const compressedBytes = await cleanDoc.save({ useObjectStreams: true, addDefaultPage: false, objectsPerTick: 50 });
+      return new Blob([compressedBytes], { type: 'application/pdf' });
+    }
+
+    async function compressTargetBytes(arrayBuffer, targetBytes) {
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const targetKB = targetBytes / 1024;
+      let minQ = 0.05, maxQ = 0.95;
+      let scale = 1.0;
+      let bestBlob = null;
+
+      const kbPerPage = targetKB / pdf.numPages;
+      if (kbPerPage < 30) scale = 0.5;
+      else if (kbPerPage < 60) scale = 0.75;
+
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const midQ = (minQ + maxQ) / 2;
+        const candidateBlob = await rebuildPDFWithQuality(pdf, scale, midQ);
+        if (candidateBlob.size <= targetBytes) {
+          bestBlob = candidateBlob;
+          minQ = midQ;
+        } else {
+          maxQ = midQ;
+        }
+      }
+      if (!bestBlob) {
+        bestBlob = await rebuildPDFWithQuality(pdf, 0.4, 0.05);
+      }
+      return bestBlob;
+    }
+
+    async function rebuildPDFWithQuality(pdfDocument, scale, jpegQuality) {
+      const { jsPDF } = window.jspdf;
+      let outPdf = null;
+      for (let i = 1; i <= pdfDocument.numPages; i++) {
+        const page = await pdfDocument.getPage(i);
+        const viewport = page.getViewport({ scale: scale });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
+        const orientation = viewport.width > viewport.height ? 'l' : 'p';
+        if (i === 1) {
+          outPdf = new jsPDF({ orientation: orientation, unit: 'pt', format: [viewport.width, viewport.height], compress: true });
+        } else {
+          outPdf.addPage([viewport.width, viewport.height], orientation);
+        }
+        outPdf.addImage(imgData, 'JPEG', 0, 0, viewport.width, viewport.height, undefined, 'FAST');
+      }
+      return outPdf.output('blob');
+    }
+
+    function parsePageIndices(rangeStr, totalPages) {
+      const indices = [];
+      const parts = rangeStr.split(',');
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i].trim();
+        if (!part) continue;
+        if (part.indexOf('-') !== -1) {
+          const bounds = part.split('-');
+          const start = parseInt(bounds[0].trim(), 10);
+          const end = parseInt(bounds[1].trim(), 10);
+          if (!isNaN(start) && !isNaN(end)) {
+            const step = start <= end ? 1 : -1;
+            for (let p = start; step > 0 ? p <= end : p >= end; p += step) {
+              if (p >= 1 && p <= totalPages) indices.push(p - 1);
+            }
+          }
+        } else {
+          const p = parseInt(part, 10);
+          if (!isNaN(p) && p >= 1 && p <= totalPages) indices.push(p - 1);
+        }
+      }
+      return indices;
+    }
+
+    async function encryptPdfBytesWithPassword(pdfBytes, userPassword, ownerPassword, permissions, scale) {
+      const { jsPDF } = window.jspdf;
+      const renderScale = scale || 2.0;
+      const pdf = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
+      let outPdf = null;
+      const perms = permissions && permissions.length ? permissions : ['print', 'copy'];
+      const ownerPass = ownerPassword && ownerPassword.trim() ? ownerPassword.trim() : userPassword;
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: renderScale });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const orientation = viewport.width > viewport.height ? 'l' : 'p';
+
+        if (i === 1) {
+          outPdf = new jsPDF({
+            orientation: orientation,
+            unit: 'pt',
+            format: [viewport.width / renderScale, viewport.height / renderScale],
+            encryption: {
+              userPassword: userPassword,
+              ownerPassword: ownerPass,
+              userPermissions: perms
+            }
+          });
+        } else {
+          outPdf.addPage([viewport.width / renderScale, viewport.height / renderScale], orientation);
+        }
+        outPdf.addImage(imgData, 'JPEG', 0, 0, viewport.width / renderScale, viewport.height / renderScale, undefined, 'FAST');
+      }
+      return outPdf.output('blob');
+    }
+
+    // --- TOOL 1: COMPRESS ---
+    async function processCompressPDF() {
+      const fileInput = document.getElementById('compress-file');
+      const mode = document.getElementById('compress-mode').value;
+      const resultsEl = document.getElementById('compress-results');
+      resultsEl.innerHTML = '';
+
+      if (!fileInput.files.length) {
+        return showStatus('compress-status', 'Please select at least one PDF file.', true);
+      }
+
+      let targetBytes = 0;
+      let targetFormatted = '';
+      if (mode === 'target-size') {
+        const targetVal = parseFloat(document.getElementById('target-size').value);
+        const unit = document.getElementById('size-unit').value;
+        if (!targetVal || targetVal <= 0) {
+          return showStatus('compress-status', 'Please enter a valid target size.', true);
+        }
+        targetBytes = getTargetBytes(targetVal, unit);
+        if (targetBytes < 10240) {
+          return showStatus('compress-status', 'Target size must be at least 10 KB.', true);
+        }
+        targetFormatted = targetVal + ' ' + unit;
+      }
+
+      const files = fileInput.files;
+      showStatus('compress-status', 'Processing ' + files.length + ' PDF file(s)...');
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const originalFile = files[i];
+          const originalBytes = originalFile.size;
+          const originalFormatted = formatBytes(originalBytes);
+          const baseName = originalFile.name.replace(/\.pdf$/i, '');
+          const arrayBuffer = await originalFile.arrayBuffer();
+
+          let finalBlob;
+          let outName;
+          let noteText = '';
+
+          if (mode === 'lossless') {
+            finalBlob = await compressLosslessBytes(arrayBuffer);
+            outName = baseName + '_lossless.pdf';
+            const savedPct = originalBytes > finalBlob.size
+              ? (((originalBytes - finalBlob.size) / originalBytes) * 100).toFixed(1) + '% saved'
+              : 'Already optimized';
+            noteText = originalFormatted + ' → ' + formatBytes(finalBlob.size) + ' (' + savedPct + ')';
+          } else {
+            if (originalBytes <= targetBytes) {
+              finalBlob = new Blob([arrayBuffer], { type: 'application/pdf' });
+              outName = baseName + '_original.pdf';
+              noteText = originalFormatted + ' (Already ≤ ' + targetFormatted + ')';
+            } else {
+              finalBlob = await compressTargetBytes(arrayBuffer, targetBytes);
+              outName = baseName + '_' + targetFormatted.replace(/\s+/g, '').toLowerCase() + '.pdf';
+              noteText = originalFormatted + ' → ' + formatBytes(finalBlob.size) + ' (Target: ' + targetFormatted + ')';
+            }
+          }
+
+          if (files.length === 1) {
+            downloadBlob(finalBlob, outName);
+            showStatus('compress-status', 'Success! ' + noteText);
+          } else {
+            appendResultItem(resultsEl, outName, noteText, finalBlob);
+          }
+        }
+        if (files.length > 1) {
+          showStatus('compress-status', 'Completed compression for ' + files.length + ' files. Click Download on each item below.');
+        }
+      } catch (err) {
+        showStatus('compress-status', 'Compression Error: ' + err.message, true);
+      }
+    }
+
+    function appendResultItem(container, filename, metaText, blob) {
+      const row = document.createElement('div');
+      row.className = 'batch-item';
+      const info = document.createElement('div');
+      info.className = 'batch-item-info';
+      const title = document.createElement('span');
+      title.className = 'batch-item-name';
+      title.innerText = filename;
+      const meta = document.createElement('span');
+      meta.className = 'batch-item-meta';
+      meta.innerText = metaText;
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'secondary-btn';
+      btn.style.marginTop = '0';
+      btn.innerText = 'Download';
+      btn.addEventListener('click', function() {
+        downloadBlob(blob, filename);
+      });
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      container.appendChild(row);
+    }
+
+    // --- TOOL 2: EDIT & ORGANIZE ---
+    async function processEditPDF() {
+      const op = document.getElementById('edit-operation').value;
+
+      if (op === 'merge') {
+        const files = document.getElementById('merge-files').files;
+        if (files.length < 2) {
+          return showStatus('edit-status', 'Please select at least 2 PDF files to merge.', true);
+        }
+        showStatus('edit-status', 'Merging ' + files.length + ' PDF files...');
+        try {
+          const mergedPdf = await PDFLib.PDFDocument.create();
+          for (let i = 0; i < files.length; i++) {
+            const bytes = await files[i].arrayBuffer();
+            const doc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+            const copiedPages = await mergedPdf.copyPages(doc, doc.getPageIndices());
+            copiedPages.forEach(function(p) { mergedPdf.addPage(p); });
+          }
+          const mergedBytes = await mergedPdf.save();
+          downloadBlob(new Blob([mergedBytes], { type: 'application/pdf' }), 'merged_document.pdf');
+          showStatus('edit-status', 'Success! Merged ' + files.length + ' files (' + mergedPdf.getPageCount() + ' total pages).');
+        } catch (err) {
+          showStatus('edit-status', 'Merge Error: ' + err.message, true);
+        }
+        return;
+      }
+
+      if (op === 'split') {
+        const fileInput = document.getElementById('split-file');
+        const rangeStr = document.getElementById('split-range').value;
+        if (!fileInput.files.length) {
+          return showStatus('edit-status', 'Please select a PDF file to split.', true);
+        }
+        if (!rangeStr.trim()) {
+          return showStatus('edit-status', 'Enter page numbers or ranges (e.g., 1-3, 5).', true);
+        }
+        showStatus('edit-status', 'Splitting PDF...');
+        try {
+          const bytes = await fileInput.files[0].arrayBuffer();
+          const srcDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+          const indices = parsePageIndices(rangeStr, srcDoc.getPageCount());
+          if (!indices.length) {
+            return showStatus('edit-status', 'Error: No valid page numbers found in range.', true);
+          }
+          const splitDoc = await PDFLib.PDFDocument.create();
+          const copiedPages = await splitDoc.copyPages(srcDoc, indices);
+          copiedPages.forEach(function(p) { splitDoc.addPage(p); });
+          const splitBytes = await splitDoc.save();
+          const baseName = fileInput.files[0].name.replace(/\.pdf$/i, '');
+          downloadBlob(new Blob([splitBytes], { type: 'application/pdf' }), baseName + '_extracted.pdf');
+          showStatus('edit-status', 'Success! Extracted ' + indices.length + ' page(s).');
+        } catch (err) {
+          showStatus('edit-status', 'Split Error: ' + err.message, true);
+        }
+        return;
+      }
+
+      const fileInput = document.getElementById('edit-file');
+      if (!fileInput.files.length) {
+        return showStatus('edit-status', 'Please select a PDF file.', true);
+      }
+
+      showStatus('edit-status', 'Processing PDF edits...');
+      try {
+        const arrayBuffer = await fileInput.files[0].arrayBuffer();
+        const srcDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        let workingDoc = srcDoc;
+
+        const reorderInput = document.getElementById('edit-reorder').value;
+        if (reorderInput.trim()) {
+          const orderedIndices = parsePageIndices(reorderInput, srcDoc.getPageCount());
+          if (!orderedIndices.length) {
+            return showStatus('edit-status', 'Error: Invalid page numbers in reorder field.', true);
+          }
+          workingDoc = await PDFLib.PDFDocument.create();
+          const copiedPages = await workingDoc.copyPages(srcDoc, orderedIndices);
+          copiedPages.forEach(function(p) { workingDoc.addPage(p); });
+        }
+
+        const rotateDeg = parseInt(document.getElementById('edit-rotate').value, 10);
+        const stampText = document.getElementById('edit-text').value;
+        const pages = workingDoc.getPages();
+
+        pages.forEach(function(page) {
+          if (rotateDeg !== 0) {
+            const currentRotation = page.getRotation().angle;
+            page.setRotation(PDFLib.degrees(currentRotation + rotateDeg));
+          }
+          if (stampText.trim()) {
+            const size = page.getSize();
+            page.drawText(stampText, { x: 50, y: size.height - 50, size: 24, color: PDFLib.rgb(0, 0.53, 1) });
+          }
+        });
+
+        if (hasSignature && sigCanvas) {
+          const sigPageNum = parseInt(document.getElementById('sig-page').value, 10) || 1;
+          const sigPos = document.getElementById('sig-position').value;
+          const targetIdx = Math.min(Math.max(sigPageNum - 1, 0), pages.length - 1);
+          const targetPage = pages[targetIdx];
+
+          const sigDataUrl = sigCanvas.toDataURL('image/png');
+          const sigImgBytes = await fetch(sigDataUrl).then(function(res) { return res.arrayBuffer(); });
+          const sigImage = await workingDoc.embedPng(sigImgBytes);
+
+          const pageSize = targetPage.getSize();
+          const sigWidth = 150;
+          const sigHeight = (sigCanvas.height / sigCanvas.width) * sigWidth;
+
+          let x = pageSize.width - sigWidth - 40;
+          let y = 40;
+          if (sigPos === 'bottom-left') { x = 40; y = 40; }
+          else if (sigPos === 'center') { x = (pageSize.width - sigWidth) / 2; y = (pageSize.height - sigHeight) / 2; }
+
+          targetPage.drawImage(sigImage, { x: x, y: y, width: sigWidth, height: sigHeight });
+        }
+
+        const pdfBytes = await workingDoc.save();
+        const password = document.getElementById('edit-password').value;
+        const baseName = fileInput.files[0].name.replace(/\.pdf$/i, '');
+
+        if (password.trim()) {
+          showStatus('edit-status', 'Encrypting PDF with password...');
+          const encryptedBlob = await encryptPdfBytesWithPassword(pdfBytes, password.trim(), password.trim(), ['print', 'copy'], 2.0);
+          downloadBlob(encryptedBlob, baseName + '_protected.pdf');
+          showStatus('edit-status', 'Done! Password-protected PDF downloaded.');
+        } else {
+          downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), baseName + '_edited.pdf');
+          showStatus('edit-status', 'Done! Edited PDF downloaded.');
+        }
+      } catch (err) {
+        showStatus('edit-status', 'Error: ' + err.message, true);
+      }
+    }
+
+    // --- TOOL 3: CONVERT ---
+    async function processConvert() {
+      const mode = document.getElementById('convert-mode').value;
+
+      if (mode === 'img-to-pdf') {
+        const files = document.getElementById('convert-images').files;
+        if (!files.length) {
+          return showStatus('convert-status', 'Please select at least one image.', true);
+        }
+        showStatus('convert-status', 'Converting images to PDF...');
+        try {
+          const pdfDoc = await PDFLib.PDFDocument.create();
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const bytes = await file.arrayBuffer();
+            let img;
+            if (file.type === 'image/jpeg') img = await pdfDoc.embedJpg(bytes);
+            else if (file.type === 'image/png') img = await pdfDoc.embedPng(bytes);
+            else continue;
+
+            const page = await pdfDoc.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          }
+          const pdfBytes = await pdfDoc.save();
+          downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), 'converted_images.pdf');
+          showStatus('convert-status', 'Done! PDF created and downloaded.');
+        } catch (err) {
+          showStatus('convert-status', 'Error: ' + err.message, true);
+        }
+      } else {
+        const fileInput = document.getElementById('convert-pdf');
+        if (!fileInput.files.length) {
+          return showStatus('convert-status', 'Please select a PDF file.', true);
+        }
+        showStatus('convert-status', 'Rendering PDF pages to JPG...');
+        try {
+          const arrayBuffer = await fileInput.files[0].arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const zip = typeof JSZip !== 'undefined' && pdf.numPages > 1 ? new JSZip() : null;
+
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const viewport = page.getViewport({ scale: 1.5 });
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+            const blob = await new Promise(function(resolve) {
+              canvas.toBlob(resolve, 'image/jpeg', 0.9);
+            });
+            if (zip) {
+              zip.file('page_' + i + '.jpg', blob);
+            } else {
+              downloadBlob(blob, 'page_' + i + '.jpg');
+            }
+          }
+          if (zip) {
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            downloadBlob(zipBlob, 'pdf_pages_jpg.zip');
+            showStatus('convert-status', 'Done! Extracted ' + pdf.numPages + ' JPG files into pdf_pages_jpg.zip.');
+          } else {
+            showStatus('convert-status', 'Done! Extracted 1 JPG file.');
+          }
+        } catch (err) {
+          showStatus('convert-status', 'Error: ' + err.message, true);
+        }
+      }
+    }
+
+    // --- TOOL 4: BATCH PROCESSING ---
+    let batchOutputItems = [];
+
+    async function processBatchFiles() {
+      const op = document.getElementById('batch-operation').value;
+      const files = document.getElementById('batch-files').files;
+      const resultsEl = document.getElementById('batch-results');
+      const zipRow = document.getElementById('batch-zip-row');
+      const runBtn = document.getElementById('batch-run-btn');
+
+      resultsEl.innerHTML = '';
+      zipRow.style.display = 'none';
+      batchOutputItems = [];
+
+      if (!files.length) {
+        return showStatus('batch-status', 'Please select files to process.', true);
+      }
+
+      let targetBytes = 0;
+      let targetLabel = '';
+      if (op === 'compress-target') {
+        const val = parseFloat(document.getElementById('batch-target-size').value);
+        const unit = document.getElementById('batch-size-unit').value;
+        if (!val || val <= 0) return showStatus('batch-status', 'Enter a valid target size.', true);
+        targetBytes = getTargetBytes(val, unit);
+        targetLabel = val + ' ' + unit;
+      }
+
+      let batchPass = '';
+      if (op === 'protect') {
+        batchPass = document.getElementById('batch-password').value.trim();
+        if (!batchPass) return showStatus('batch-status', 'Please enter a password for batch encryption.', true);
+      }
+
+      const stampText = document.getElementById('batch-stamp-text').value.trim();
+      const rotateDeg = parseInt(document.getElementById('batch-rotate-deg').value, 10) || 0;
+
+      runBtn.disabled = true;
+      showStatus('batch-status', 'Batch processing started for ' + files.length + ' file(s)...');
+      updateProgress('batch', 0, 'Starting batch...');
+
+      let successCount = 0;
+      let failCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        updateProgress('batch', (i / files.length) * 100, 'Processing ' + (i + 1) + ' of ' + files.length + ': ' + file.name);
+
+        try {
+          const buf = await file.arrayBuffer();
+          let outBlob;
+          let outName;
+          let metaInfo;
+
+          if (op === 'compress-lossless') {
+            outBlob = await compressLosslessBytes(buf);
+            outName = baseName + '_lossless.pdf';
+            metaInfo = formatBytes(file.size) + ' → ' + formatBytes(outBlob.size);
+          } else if (op === 'compress-target') {
+            if (file.size <= targetBytes) {
+              outBlob = new Blob([buf], { type: 'application/pdf' });
+              outName = baseName + '_ok.pdf';
+              metaInfo = formatBytes(file.size) + ' (Already ≤ ' + targetLabel + ')';
+            } else {
+              outBlob = await compressTargetBytes(buf, targetBytes);
+              outName = baseName + '_compressed.pdf';
+              metaInfo = formatBytes(file.size) + ' → ' + formatBytes(outBlob.size);
+            }
+          } else if (op === 'protect') {
+            outBlob = await encryptPdfBytesWithPassword(buf, batchPass, batchPass, ['print', 'copy'], 2.0);
+            outName = baseName + '_protected.pdf';
+            metaInfo = 'Encrypted (' + formatBytes(outBlob.size) + ')';
+          } else if (op === 'stamp-rotate') {
+            const doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+            doc.getPages().forEach(function(page) {
+              if (rotateDeg !== 0) {
+                page.setRotation(PDFLib.degrees(page.getRotation().angle + rotateDeg));
+              }
+              if (stampText) {
+                const sz = page.getSize();
+                page.drawText(stampText, { x: 40, y: sz.height - 45, size: 22, color: PDFLib.rgb(0, 0.53, 1) });
+              }
+            });
+            const savedBytes = await doc.save();
+            outBlob = new Blob([savedBytes], { type: 'application/pdf' });
+            outName = baseName + '_updated.pdf';
+            metaInfo = doc.getPageCount() + ' page(s) • ' + formatBytes(outBlob.size);
+          } else if (op === 'img-each-pdf') {
+            const pdfDoc = await PDFLib.PDFDocument.create();
+            let img;
+            if (file.type === 'image/jpeg') img = await pdfDoc.embedJpg(buf);
+            else if (file.type === 'image/png') img = await pdfDoc.embedPng(buf);
+            else throw new Error('Unsupported image format');
+            const page = await pdfDoc.addPage([img.width, img.height]);
+            page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+            const savedBytes = await pdfDoc.save();
+            outBlob = new Blob([savedBytes], { type: 'application/pdf' });
+            outName = baseName + '.pdf';
+            metaInfo = 'Converted (' + formatBytes(outBlob.size) + ')';
+          }
+
+          batchOutputItems.push({ name: outName, blob: outBlob });
+          appendResultItem(resultsEl, outName, metaInfo, outBlob);
+          successCount++;
+        } catch (err) {
+          failCount++;
+          const errRow = document.createElement('div');
+          errRow.className = 'batch-item';
+          errRow.innerHTML = '<div class="batch-item-info"><span class="batch-item-name">' + file.name + '</span><span class="batch-item-meta" style="color:var(--danger);">Failed: ' + err.message + '</span></div>';
+          resultsEl.appendChild(errRow);
+        }
+      }
+
+      updateProgress('batch', 100, 'Batch complete!');
+      runBtn.disabled = false;
+
+      if (batchOutputItems.length > 0 && typeof JSZip !== 'undefined') {
+        zipRow.style.display = 'flex';
+      }
+      showStatus('batch-status', 'Finished: ' + successCount + ' succeeded, ' + failCount + ' failed.', failCount > 0 && successCount === 0);
+    }
+
+    async function downloadBatchZip() {
+      if (!batchOutputItems.length || typeof JSZip === 'undefined') return;
+      const zip = new JSZip();
+      batchOutputItems.forEach(function(item) {
+        zip.file(item.name, item.blob);
+      });
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(zipBlob, 'digipdf_batch_output.zip');
+    }
+
+    // --- TOOL 5: OCR TEXT EXTRACTION ---
+    async function processOCR() {
+      const files = document.getElementById('ocr-files').files;
+      const lang = document.getElementById('ocr-lang').value;
+      const runBtn = document.getElementById('ocr-run-btn');
+      const outputArea = document.getElementById('ocr-output');
+      const resultPanel = document.getElementById('ocr-result-panel');
+
+      if (!files.length) {
+        return showStatus('ocr-status', 'Please select at least one scanned image or PDF file.', true);
+      }
+      if (typeof Tesseract === 'undefined') {
+        return showStatus('ocr-status', 'OCR library failed to load. Please check your internet connection.', true);
+      }
+
+      runBtn.disabled = true;
+      outputArea.value = '';
+      resultPanel.style.display = 'block';
+      showStatus('ocr-status', 'Initializing OCR engine (' + lang + ')...');
+      updateProgress('ocr', 5, 'Loading Tesseract worker...');
+
+      let worker = null;
+      try {
+        worker = await Tesseract.createWorker(lang, 1, {
+          logger: function(m) {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              updateProgress('ocr', Math.round(m.progress * 100), 'Recognizing text... ' + Math.round(m.progress * 100) + '%');
+            } else if (m.status) {
+              updateProgress('ocr', 15, m.status + '...');
+            }
+          }
+        });
+
+        let fullText = '';
+
+        for (let f = 0; f < files.length; f++) {
+          const file = files[f];
+          if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            for (let p = 1; p <= pdf.numPages; p++) {
+              updateProgress('ocr', ((p - 1) / pdf.numPages) * 100, 'OCR on ' + file.name + ' (Page ' + p + '/' + pdf.numPages + ')...');
+              const page = await pdf.getPage(p);
+              const viewport = page.getViewport({ scale: 2.0 });
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+              const res = await worker.recognize(canvas);
+              fullText += '--- ' + file.name + ' (Page ' + p + ') ---\n' + (res.data.text || '').trim() + '\n\n';
+            }
+          } else {
+            updateProgress('ocr', 20, 'OCR on image: ' + file.name + '...');
+            const res = await worker.recognize(file);
+            fullText += '--- ' + file.name + ' ---\n' + (res.data.text || '').trim() + '\n\n';
+          }
+        }
+
+        outputArea.value = fullText.trim();
+        updateOcrStats();
+        updateProgress('ocr', 100, 'OCR Complete!');
+        showStatus('ocr-status', 'Success! Extracted text from ' + files.length + ' file(s).');
+      } catch (err) {
+        showStatus('ocr-status', 'OCR Error: ' + err.message, true);
+      } finally {
+        if (worker) {
+          try { await worker.terminate(); } catch (e) {}
+        }
+        runBtn.disabled = false;
+      }
+    }
+
+    function updateOcrStats() {
+      const text = document.getElementById('ocr-output').value || '';
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      document.getElementById('ocr-stats').innerText = text.length + ' characters | ' + words + ' words';
+    }
+
+    function copyOcrText() {
+      const output = document.getElementById('ocr-output');
+      if (!output.value) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(output.value).then(function() {
+          showStatus('ocr-status', 'Copied extracted text to clipboard!');
+        }).catch(function() {
+          output.select();
+          document.execCommand('copy');
+          showStatus('ocr-status', 'Copied extracted text to clipboard!');
+        });
+      } else {
+        output.select();
+        document.execCommand('copy');
+        showStatus('ocr-status', 'Copied extracted text to clipboard!');
+      }
+    }
+
+    function downloadOcrTxt() {
+      const text = document.getElementById('ocr-output').value;
+      if (!text.trim()) return;
+      downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'extracted_ocr_text.txt');
+    }
+
+    function downloadOcrPdf() {
+      const text = document.getElementById('ocr-output').value;
+      if (!text.trim()) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const lines = doc.splitTextToSize(text, 515);
+      let y = 50;
+      const pageHeight = doc.internal.pageSize.getHeight();
+      lines.forEach(function(line) {
+        if (y > pageHeight - 50) {
+          doc.addPage();
+          y = 50;
+        }
+        doc.text(line, 40, y);
+        y += 16;
+      });
+      doc.save('extracted_ocr_text.pdf');
+    }
+
+    function clearOcrResult() {
+      document.getElementById('ocr-output').value = '';
+      updateOcrStats();
+      document.getElementById('ocr-result-panel').style.display = 'none';
+    }
+
+    // --- TOOL 6: PASSWORD & SECURITY ---
+    async function processSecurity() {
+      const mode = document.getElementById('protect-mode').value;
+      const resultsEl = document.getElementById('protect-results');
+      resultsEl.innerHTML = '';
+
+      if (mode === 'unlock') {
+        const fileInput = document.getElementById('unlock-file');
+        const pass = document.getElementById('unlock-pass').value;
+        if (!fileInput.files.length) return showStatus('protect-status', 'Please select an encrypted PDF file.', true);
+        if (!pass) return showStatus('protect-status', 'Please enter the PDF password to unlock.', true);
+
+        showStatus('protect-status', 'Unlocking PDF...');
+        try {
+          const buf = await fileInput.files[0].arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf, password: pass }).promise;
+          const unlockedBlob = await rebuildPDFWithQuality(pdf, 2.0, 0.95);
+          const baseName = fileInput.files[0].name.replace(/\.pdf$/i, '');
+          downloadBlob(unlockedBlob, baseName + '_unlocked.pdf');
+          showStatus('protect-status', 'Success! Unlocked PDF downloaded.');
+        } catch (err) {
+          showStatus('protect-status', 'Unlock failed: Incorrect password or unsupported encryption (' + err.message + ').', true);
+        }
+        return;
+      }
+
+      const files = document.getElementById('protect-files').files;
+      const userPass = document.getElementById('protect-user-pass').value.trim();
+      const ownerPass = document.getElementById('protect-owner-pass').value.trim();
+
+      if (!files.length) return showStatus('protect-status', 'Please select at least one PDF file.', true);
+      if (!userPass) return showStatus('protect-status', 'Please enter an Open Password.', true);
+
+      const perms = [];
+      if (document.getElementById('perm-print').checked) perms.push('print');
+      if (document.getElementById('perm-copy').checked) perms.push('copy');
+      if (document.getElementById('perm-modify').checked) perms.push('modify');
+      const scale = parseFloat(document.getElementById('protect-quality').value) || 2.0;
+
+      showStatus('protect-status', 'Encrypting ' + files.length + ' PDF file(s)...');
+      try {
+        const zip = typeof JSZip !== 'undefined' && files.length > 1 ? new JSZip() : null;
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const buf = await file.arrayBuffer();
+          const baseName = file.name.replace(/\.pdf$/i, '');
+          const encBlob = await encryptPdfBytesWithPassword(buf, userPass, ownerPass, perms, scale);
+          const outName = baseName + '_protected.pdf';
+          if (zip) {
+            zip.file(outName, encBlob);
+            appendResultItem(resultsEl, outName, 'Protected (' + formatBytes(encBlob.size) + ')', encBlob);
+          } else {
+            downloadBlob(encBlob, outName);
+          }
+        }
+        if (zip) {
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          downloadBlob(zipBlob, 'digipdf_protected_pdfs.zip');
+          showStatus('protect-status', 'Success! All ' + files.length + ' PDFs encrypted and downloaded as ZIP.');
+        } else {
+          showStatus('protect-status', 'Success! Password-protected PDF downloaded.');
+        }
+      } catch (err) {
+        showStatus('protect-status', 'Encryption Error: ' + err.message, true);
+      }
+    }
+  </script>
+</body>
+</html>
